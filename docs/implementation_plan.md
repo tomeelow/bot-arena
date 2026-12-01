@@ -26,7 +26,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
 | 9 | [Zero-cost deployment](#phase-9--zero-cost-deployment) | 🟨 | 7 | Live site on free tiers, backups, budget guards, private alpha |
 | 10 | [Observability & usage metrics](#phase-10--observability--usage-metrics) | 🟨 | 9 | Public stats page, platform health, alerts |
 | 11 | [The RL boss](#phase-11--the-rl-boss) | 🟨 | 2 (train), 9 (ship) | Self-play boss on the ladder with a model card |
-| 12 | [Launch & polish](#phase-12--launch--polish) | ⬜ | 10, 11 | README, docs, season 1, blog post, demo |
+| 12 | [Launch & polish](#phase-12--launch--polish) | 🟨 | 10, 11 | README, docs, season 1, blog post, demo |
 
 **Parallel track:** Phase 11 training only needs the engine and the built-in bots (Phases 1–2), so it can run offline any time from Phase 3 on. It sits late in the table because it ships onto a working ladder.
 
@@ -732,7 +732,7 @@ Problem → the one decision worth explaining (running strangers' Python for fre
 Write a bot in browser practice → submit → watch its first ranked match live → the ladder with confidence ranges → the boss's model card.
 
 **Exit criteria**
-- [ ] README complete, with real numbers
+- [ ] README complete, with real numbers (all ten sections are written; "Real usage" waits for the live site, and the match GIF still has to be recorded)
 - [ ] Season 1 started
 - [ ] Blog post and demo video published
 - [ ] First-month targets written down before launch (e.g. ≥ 20 bots from ≥ 10 people) and actual numbers reported, whether or not they hit the targets
