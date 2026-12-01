@@ -507,7 +507,7 @@ The owner starts it, and it's rate-limited. It plays K seeds × 2 seats as unrat
 - [x] Placement against anchors
 - [x] Version comparison with a CI and links to losses
 - [x] Synthetic-ladder validation report: ordering, calibration and convergence measured against targets set beforehand (`docs/ratings_validation.md`, ADR-008)
-- [ ] The validation's ordering (τ ≥ 0.90 at 50 games), convergence (provisional left within 50 games) and P(win) calibration (worst gap ≤ 0.10) targets met on fresh seeds. Only "X% stronger" passes today; P(win) misses narrowly (0.108). See ADR-008 for the misses and what to try next
+- [ ] All four validation targets met on every fresh seed. With β 2.75 (ADR-014), "X% stronger" always passes, and the other three pass on some seeds and miss narrowly on others: on three held-out seeds τ at 50 games averaged 0.899 (target 0.90), the median bot settled at 50, 51 and 50 games (target 50), and the worst P(win) gap was 0.073–0.148 (target 0.10). The report, on a seed never used for tuning (301), passes three of four (`docs/ratings_validation.md`). To be settled by real ladder results
 
 ---
 
