@@ -36,6 +36,12 @@ def test_a_subprocess_bot_plays_a_full_match(tmp_path):
     assert record.stderr == ("", "")
 
 
+def test_a_match_records_how_long_the_bots_took_to_be_ready(tmp_path):
+    record = run_match((bot_file(tmp_path, HOLDS), "builtin:greedy"), seed=3)
+    assert record.start_ms is not None
+    assert 0 <= record.start_ms < 10_000
+
+
 def test_a_bot_in_a_subprocess_plays_exactly_as_it_does_in_process(tmp_path):
     clone = bot_file(
         tmp_path,

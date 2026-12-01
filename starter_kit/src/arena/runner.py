@@ -185,6 +185,7 @@ class MatchRecord:
     stderr: tuple[str, str] = ("", "")
     result: Result = Result(None, "", 0)
     final_state: GameState | None = None
+    start_ms: int | None = None  # platform overhead before both bots were ready (see run_match)
 
 
 class Match:
@@ -314,14 +315,26 @@ def run_match(
     match = Match(players, seed, rules, limits, enforce=enforce, on_turn=on_turn)
     messages: list[dict[str, Any]] | None = match.start()
     channels: list[Channel] = []
+    began = time.perf_counter()
     try:
         channels = [opener(p, match.limits) for p in players]
         while messages is not None:
-            messages = match.advance(_exchange(channels, messages, match.wait_s))
+            replies = _exchange(channels, messages, match.wait_s)
+            if match.record.start_ms is None:
+                match.record.start_ms = _start_ms(began, replies)
+            messages = match.advance(replies)
     finally:
         tails = [c.close() for c in channels] + ["", ""]
         match.record.stderr = (tails[0], tails[1])
     return match.record
+
+
+def _start_ms(began: float, ready: list[Reply]) -> int:
+    """How long opening the channels and waiting for both bots' `ready` took, less the setup
+    time the host measured for the bots (CPU time in a jail), so a slow bot's own setup
+    doesn't count as the platform's start-up. Only meaningful for jails."""
+    wall_ms = (time.perf_counter() - began) * 1000
+    return max(0, round(wall_ms - max(r.ms for r in ready)))
 
 
 def _exchange(

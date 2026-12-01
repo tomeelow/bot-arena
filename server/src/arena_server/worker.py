@@ -101,7 +101,13 @@ class Worker:
             return
         live.close(frames.end(record.result))
         if queue.finish(
-            self.conn, claim.match_id, self.worker_id, record.result, replay, self.ratings
+            self.conn,
+            claim.match_id,
+            self.worker_id,
+            record.result,
+            replay,
+            self.ratings,
+            record.start_ms,
         ):
             log.info(
                 "match %d: %s, turn %d",

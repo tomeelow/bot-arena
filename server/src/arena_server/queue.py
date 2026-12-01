@@ -80,6 +80,7 @@ def finish(
     result: Result,
     replay: str,
     ratings: Ratings,
+    start_ms: int | None = None,
 ) -> bool:
     """Record a result and fold it into the ratings, in one transaction, but only while this
     worker still holds a live lease on the match. A reaped or voided match never gains a
@@ -93,9 +94,10 @@ def finish(
         if updated != 1:
             return False
         conn.execute(
-            """INSERT INTO results (match_id, winner_seat, end_reason, turns, replay_sha256, seq)
-               VALUES (?, ?, ?, ?, ?, (SELECT coalesce(max(seq), 0) + 1 FROM results))""",
-            (match_id, result.winner, result.reason, result.turns, replay),
+            """INSERT INTO results
+                   (match_id, winner_seat, end_reason, turns, replay_sha256, start_ms, seq)
+               VALUES (?, ?, ?, ?, ?, ?, (SELECT coalesce(max(seq), 0) + 1 FROM results))""",
+            (match_id, result.winner, result.reason, result.turns, replay, start_ms),
         )
         rating_table.apply(conn, match_id, ratings)
     return True
