@@ -28,3 +28,6 @@ live/
 
 # RL runs: checkpoints and exported bundles hold model weights (rl/, ADR-012)
 rl/runs/
+
+# Scratch design explorations (mockups, screenshots), not source
+design/
