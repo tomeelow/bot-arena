@@ -1,0 +1,45 @@
+{
+ "version": "0.0.1",
+ "configurations": [
+  {
+   "name": "web",
+   "runtimeExecutable": "npm",
+   "runtimeArgs": [
+    "run",
+    "dev",
+    "--prefix",
+    "web",
+    "--",
+    "--port",
+    "5173",
+    "--strictPort"
+   ],
+   "port": 5173
+  },
+  {
+   "name": "web-preview",
+   "runtimeExecutable": "npm",
+   "runtimeArgs": [
+    "run",
+    "preview",
+    "--prefix",
+    "web",
+    "--",
+    "--port",
+    "4173",
+    "--strictPort"
+   ],
+   "port": 4173
+  },
+  {
+   "name": "dev-api",
+   "runtimeExecutable": "uv",
+   "runtimeArgs": [
+    "run",
+    "python",
+    "scripts/dev_server.py"
+   ],
+   "port": 8000
+  }
+ ]
+}

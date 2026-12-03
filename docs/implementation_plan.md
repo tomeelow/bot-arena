@@ -58,7 +58,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done
  │                                 ◄─JSON─► jail: bot B                   │
  │     → replay (orders) → re-simulate & verify → result → rating update  │
  │                                                                        │
- │  Replays on disk ──► backups to free object storage (Litestream/rclone)│
+│  Replays on disk ──► hourly backups to a free Cloud Storage bucket      │
  └────────────────────────────────────────────────────────────────────────┘
 
  Offline (dev machine / free notebook GPU):
@@ -507,7 +507,7 @@ The owner starts it, and it's rate-limited. It plays K seeds × 2 seats as unrat
 - [x] Placement against anchors
 - [x] Version comparison with a CI and links to losses
 - [x] Synthetic-ladder validation report: ordering, calibration and convergence measured against targets set beforehand (`docs/ratings_validation.md`, ADR-008)
-- [ ] The validation's ordering (τ ≥ 0.90 at 50 games) and convergence (provisional left within 50 games) targets met on fresh seeds. Calibration and "X% stronger" already pass; see ADR-008 for the misses and what to try next
+- [ ] The validation's ordering (τ ≥ 0.90 at 50 games), convergence (provisional left within 50 games) and P(win) calibration (worst gap ≤ 0.10) targets met on fresh seeds. Only "X% stronger" passes today; P(win) misses narrowly (0.108). See ADR-008 for the misses and what to try next
 
 ---
 
@@ -779,15 +779,15 @@ Write a bot in browser practice → submit → watch its first ranked match live
 |---|---|---|
 | Game engine | Pure Python, zero deps, integer-only | One implementation for CLI, browser, server and RL |
 | Bot runtime (browser) | Pyodide in Web Workers | Practice costs the server nothing |
-| Bot sandbox (server) | Decided in ADR-002: Pyodide-in-Deno or CPython in nsjail/gVisor, always inside an OS jail | Hostile code on a shared box |
+| Bot sandbox (server) | CPython in bubblewrap with seccomp and cgroups (ADR-002) | Hostile code on a shared box; 40× faster start-up than Pyodide |
 | API | FastAPI + uvicorn (websockets included) | Typed schemas, async fan-out, same language as the engine |
 | Database & queue | SQLite (WAL) | One server, one file, nothing extra to operate |
 | Ratings | OpenSkill (Weng–Lin), per ADR-003 | Per-match μ/σ updates, open license |
-| Backups | Litestream + rclone → free object storage | Continuous, restorable, free |
+| Backups | `ops backup` → Google Cloud Storage, hourly (ADR-010) | Restorable, free, no continuous WAL shipping to blow the operation caps |
 | Frontend | SvelteKit (static) + Canvas 2D + CodeMirror 6 | Static hosting, small bundle |
 | Auth | GitHub OAuth | Free, and the audience already has accounts |
 | TLS / proxy | Caddy | Automatic certificates |
-| RL | PyTorch (training only), PettingZoo, numpy inference | The boss ships without a torch dependency |
+| RL | numpy PPO (training only), shipped as pure Python (ADR-012) | numpy isn't in the jail, so the boss is one stdlib-only file |
 | CI/CD | GitHub Actions | Free for public repos |
 | Code quality | ruff, pyright, import-linter, pytest + hypothesis, Playwright | `make verify` as the single entry point |
 | Dependency management | uv (workspace), npm | Pinned and reproducible |
