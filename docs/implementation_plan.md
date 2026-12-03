@@ -732,7 +732,7 @@ Problem → the one decision worth explaining (running strangers' Python for fre
 Write a bot in browser practice → submit → watch its first ranked match live → the ladder with confidence ranges → the boss's model card.
 
 **Exit criteria**
-- [ ] README complete, with real numbers (all ten sections are written; "Real usage" waits for the live site, and the match GIF still has to be recorded)
+- [ ] README complete, with real numbers (all ten sections and the match GIF are in; "Real usage" waits for the live site)
 - [ ] Season 1 started
 - [ ] Blog post and demo video published
 - [ ] First-month targets written down before launch (e.g. ≥ 20 bots from ≥ 10 people) and actual numbers reported, whether or not they hit the targets

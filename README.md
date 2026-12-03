@@ -1,10 +1,34 @@
 # Bot Arena
 
-A programming game: write a Python bot, upload it, and it plays other people's bots on a public ranked ladder. Every bot runs in a sandbox, every rating comes with a confidence range, and every match can be watched live or replayed bit for bit. A self-play RL bot sits on the ladder as the "boss" to beat.
+[![verify](https://github.com/tomeelow/bot-arena/actions/workflows/verify.yml/badge.svg)](https://github.com/tomeelow/bot-arena/actions/workflows/verify.yml)
+![python](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)
+![pyodide](https://img.shields.io/badge/pyodide-314-654FF0?logo=webassembly&logoColor=white)
+![web](https://img.shields.io/badge/web-SvelteKit%20%2B%20TypeScript-FF3E00?logo=svelte&logoColor=white)
+![sandbox](https://img.shields.io/badge/sandbox-bubblewrap%20%2B%20seccomp-555)
+![cost](https://img.shields.io/badge/running%20cost-%E2%82%AC0-2EA44F)
+
+**Write a Python bot, upload it, and watch it play strangers' bots on a ranked ladder.** Every bot runs in its own sandbox, every rating comes with a confidence range, and every match can be watched live or replayed bit for bit. A self-play RL bot sits on the ladder as the boss to beat.
+
+![A practice match in the viewer: the built-in rush bot against greedy, seed 7](docs/media/match.gif)
+
+*A practice match, played in the browser by the same engine the ladder uses: the built-in rush bot, pasted into the practice editor, against greedy on seed 7. Rush trades economy for an early stream of soldiers and destroys greedy's Core on turn 134. Large squares are Cores, small squares are soldiers, circles are workers, diamonds are crystals and grey blocks are walls.*
 
 The game is an original 1v1, simultaneous-move strategy game on a 32×32 grid with fog of war: workers mine crystals, soldiers fight, scouts look around. The rules are in [docs/GAME_RULES.md](docs/GAME_RULES.md).
 
-**Status:** the platform is built; it isn't public yet. The plan, with what is done and what is left, is in [docs/implementation_plan.md](docs/implementation_plan.md), and the reasons behind each big decision are in [docs/ADR.md](docs/ADR.md).
+**Status:** the platform is built and tested end to end; it isn't public yet. The plan, with what is done and what is left, is in [docs/implementation_plan.md](docs/implementation_plan.md), and the reasons behind each big decision are in [docs/ADR.md](docs/ADR.md).
+
+## At a glance
+
+| | |
+|---|---|
+| **What it is** | A programming game and the platform around it: upload, sandboxed execution, a match queue, ratings with uncertainty, live spectating and replays |
+| **Hostile code** | Each bot gets a fresh jail per match: CPython in bubblewrap, no network, read-only filesystem, empty environment, seccomp deny-list, its own cgroup. 24 adversarial bots attack it in CI |
+| **Determinism** | Seed + orders = the match, bit for bit, on CPython and in Pyodide. Golden replays check both runtimes in CI, and every ranked result is re-simulated before it is rated |
+| **Honest ratings** | OpenSkill, ranked by `μ − 3σ` with the interval shown. Checked on a synthetic ladder with a known true order, against targets set before the first run (misses reported, not hidden) |
+| **The boss** | PPO self-play over shared tactics, shipped as one pure-Python file through the normal upload pipeline. Beats every scripted bot with a 95% CI lower bound above 50% |
+| **Practice** | The real engine and your bot run in your browser via Pyodide Web Workers, with no install and no server cost |
+| **Cost** | €0: Cloudflare Pages, one Google Cloud e2-micro, SQLite as the database and the queue, budget guards on every unbounded resource |
+| **Engineering** | `make verify` runs about 1,200 Python tests, the sandbox's adversarial suite in Docker, the golden games in Pyodide and browser e2e tests. 14 ADRs record the decisions |
 
 ## Play in three steps
 
@@ -117,15 +141,34 @@ npm run dev --prefix web
 
 | Directory | What lives there |
 |---|---|
-| `engine/` | The deterministic game engine. Pure Python, no dependencies; runs on CPython and Pyodide. |
-| `starter_kit/` | What players install: the bot API, the built-in bots and the `arena` CLI. |
-| `sandbox/` | The ranked jail (CPython in bubblewrap, ADR-002), its image, and the adversarial bots that attack it. |
-| `server/` | API, match queue, workers, matchmaker, ratings, ops commands. |
-| `rl/` | Offline boss training. Never deployed; numpy lives only here. |
-| `web/` | The static frontend (SvelteKit). |
-| `deploy/` | Caddyfile, systemd units, runbook. |
-| `scripts/` | Reports and dev tools: balance, ratings validation, boss timing. |
+| [`engine/`](engine/README.md) | The deterministic game engine. Pure Python, no dependencies; runs on CPython and Pyodide. |
+| [`starter_kit/`](starter_kit/README.md) | What players install: the bot API, the built-in bots and the `arena` CLI. |
+| [`sandbox/`](sandbox/README.md) | The ranked jail (CPython in bubblewrap, ADR-002), its image, and the adversarial bots that attack it. |
+| [`server/`](server/README.md) | API, match queue, workers, matchmaker, ratings, ops commands. |
+| [`rl/`](rl/README.md) | Offline boss training. Never deployed; numpy lives only here. |
+| [`web/`](web/README.md) | The static frontend (SvelteKit). |
+| [`deploy/`](deploy/README.md) | Caddyfile, systemd units, runbook. |
+| [`scripts/`](scripts/README.md) | Reports and dev tools: balance, ratings validation, boss timing. |
 | `docs/` | Plan, ADRs, game rules, benchmarks, reports, model card. |
+
+Each directory's README says what lives where and how to run and test it.
+
+## Decisions
+
+Every decision that shaped the platform is in [docs/ADR.md](docs/ADR.md), with the alternatives considered and what would change our mind:
+
+| ADR | Decision |
+|---|---|
+| 001 | One deterministic engine, in pure Python, shared everywhere |
+| 002 | CPython in bubblewrap, behind seccomp and cgroups, for ranked matches |
+| 003 | OpenSkill (Weng–Lin) for ratings |
+| 004 | SQLite is the database and the queue |
+| 007 | Replays store orders; viewer frames are derived |
+| 008, 014 | Rating parameters chosen on a synthetic ladder |
+| 009 | Browser practice drives the CLI's match loop from JavaScript |
+| 010 | Hosting on a Google Cloud e2-micro, behind a Cloudflare Pages proxy |
+| 011 | Alerts as a dead man's switch at Healthchecks.io |
+| 012 | The RL boss: a learned strategy over shared tactics, shipped as pure Python |
 
 ## What I'd do with more time
 
