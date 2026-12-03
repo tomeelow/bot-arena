@@ -52,6 +52,7 @@ class Fixture:
         reason: str = "core_destroyed",
         void_reason: str | None = None,
         worker: str = "w1",
+        start_ms: int | None = None,
     ) -> int:
         match = self.conn.execute(
             """INSERT INTO matches (kind, status, seed, engine_version, worker_id, void_reason,
@@ -65,10 +66,10 @@ class Fixture:
         if status == "done":
             self.conn.execute(
                 """INSERT INTO results (match_id, winner_seat, end_reason, turns, replay_sha256,
-                                        finished_at, seq)
-                   VALUES (?, 0, ?, 100, 'sha256:x', datetime('now', ?),
+                                        finished_at, start_ms, seq)
+                   VALUES (?, 0, ?, 100, 'sha256:x', datetime('now', ?), ?,
                            (SELECT coalesce(max(seq), 0) + 1 FROM results))""",
-                (match, reason, ago(finished)),
+                (match, reason, ago(finished), start_ms),
             )
         return match
 
@@ -193,6 +194,18 @@ def test_health_reports_errors_durations_queue_and_utilisation(f, db, store):
     assert report.worker_utilisation == pytest.approx(1800 / (24 * 3600), abs=1e-4)
     assert any("platform errors" in a for a in report.alerts)
     assert any("waited 120 min" in a for a in report.alerts)
+
+
+def test_health_reports_jail_start_latency_for_matches_in_the_window(f, db, store):
+    ada, bob = f.player("ada"), f.player("bob")
+    a, b = f.version(ada, "a", 5), f.version(bob, "b", 5)
+    for ms in (10, 20, 30, 40):
+        f.match((a, b), finished=1, start_ms=ms)
+    f.match((a, b), finished=1)  # recorded before the column existed
+    f.match((a, b), created=50, started=49, finished=48, start_ms=9_999)  # outside the window
+    store.root.mkdir(parents=True)
+    spread = metrics.health(db, store, SETTINGS).jail_start_ms
+    assert (spread.n, spread.p50, spread.p95) == (4, 20, 40)
 
 
 def test_alerts_cover_disk_pause_and_egress_and_stay_quiet_when_all_is_well(db, data, monkeypatch):

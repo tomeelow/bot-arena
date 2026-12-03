@@ -62,6 +62,13 @@ def test_a_result_needs_this_workers_live_lease(db):
     assert queue.finish(db, claim.match_id, "w1", DRAW, "sha256:x", RATINGS)
 
 
+def test_a_result_keeps_how_long_the_jails_took_to_start(db):
+    queue.enqueue(db, "ranked", pair(db), seed=1)
+    claim = must_claim(db, "w1", 60)
+    assert queue.finish(db, claim.match_id, "w1", DRAW, "sha256:x", RATINGS, start_ms=42)
+    assert db.execute("SELECT start_ms FROM results").fetchone()[0] == 42
+
+
 def test_reaping_voids_an_expired_match_and_queues_the_pairing_again(db):
     versions = pair(db)
     queue.enqueue(db, "placement", versions, seed=7, priority=3)

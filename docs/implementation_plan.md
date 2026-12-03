@@ -645,7 +645,7 @@ matches_per_day        = 1_000  → ≈ 2 GB of replays a year        (binding; 
 Match duration · distribution of end reasons · **`platform_error` rate (target: 0)** · queue depth and wait time · worker utilization · jail start latency · disk usage.
 
 *Built (`server/src/arena_server/metrics.py`, `/admin`, `GET /api/admin/health`):*
-- Every figure above except **jail start latency**. Nothing records it yet, and adding it means instrumenting the jail, which needs asking first (CLAUDE.md).
+- Every figure above. **Jail start latency** is measured by the host's runner (`results.start_ms`, migration 005): the time from opening both jails until both bots said `ready`, less the setup time the host measured for the bots, so a slow bot's own setup doesn't count. It touches no jail config, limit or protocol message, and it isn't in the replay.
 - `matches.started_at` (migration 004) gives queue wait and duration. Match start and end times keep milliseconds.
 - Admins are the GitHub ids in `ARENA_ADMIN_GITHUB_IDS`.
 
@@ -668,7 +668,7 @@ Match duration · distribution of end reasons · **`platform_error` rate (target
 - A VM that stops pinging alerts too.
 
 **Exit criteria**
-- [x] Every metric defined as a tested query against a fixture DB (`server/tests/test_metrics.py`), except jail start latency (see above)
+- [x] Every metric defined as a tested query against a fixture DB (`server/tests/test_metrics.py`)
 - [x] Public stats page and admin health page (`/stats`, `/admin`; both checked against the dev server)
 - [ ] Free alerts (uptime checker email or similar) for `platform_error > 0`, disk above 80%, and queue wait above its threshold. They're built and tested (`report_alerts`); the Healthchecks.io account and its check are the owner's to create (RUNBOOK "Alerts").
 - [x] No third-party trackers. Rather than a one-off look at the network tab, `web/tests/e2e/privacy.spec.ts` loads every page and plays a practice match, and fails on any request to another origin.

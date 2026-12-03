@@ -172,6 +172,7 @@ export interface HealthReport {
 	platform_error_rate: number;
 	end_reasons: Record<string, number>;
 	match_seconds: Spread;
+	jail_start_ms: Spread;
 	queue_depth: number;
 	oldest_queued_s: number | null;
 	queue_wait_s: Spread;

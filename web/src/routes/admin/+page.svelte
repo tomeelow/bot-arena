@@ -50,6 +50,14 @@
 				</td>
 			</tr>
 			<tr>
+				<td>Jail start latency, median / 95th</td>
+				<td class="num">
+					{report.jail_start_ms.p50 === null
+						? '–'
+						: `${Math.round(report.jail_start_ms.p50)} ms / ${Math.round(report.jail_start_ms.p95 ?? 0)} ms`}
+				</td>
+			</tr>
+			<tr>
 				<td>Queue wait, median / 95th</td>
 				<td class="num">
 					{duration(report.queue_wait_s.p50)} / {duration(report.queue_wait_s.p95)}

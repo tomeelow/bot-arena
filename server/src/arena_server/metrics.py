@@ -174,6 +174,16 @@ def health(conn: sqlite3.Connection, store: Store, settings: Settings) -> Health
             ).fetchall()
         ),
         match_seconds=spread([d for d, _ in durations]),
+        jail_start_ms=spread(
+            [
+                r[0]
+                for r in conn.execute(
+                    """SELECT start_ms FROM results
+                       WHERE start_ms IS NOT NULL AND finished_at >= datetime('now', ?)""",
+                    window,
+                )
+            ]
+        ),
         queue_depth=conn.execute("SELECT count(*) FROM matches WHERE status = 'queued'").fetchone()[
             0
         ],

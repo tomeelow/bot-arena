@@ -30,6 +30,12 @@ def test_a_player_bot_file_runs_in_the_jail_with_its_logs(tmp_path):
     assert record.logs[0][1] == (1, "hello from turn 1\n")
 
 
+def test_a_jailed_match_records_how_long_the_jails_took_to_start():
+    record = ranked_match(("builtin:greedy", "builtin:turtle"), seed=3)
+    assert record.start_ms is not None
+    assert 0 <= record.start_ms < 2_000
+
+
 def test_thinking_time_is_the_bots_cpu_time():
     record = ranked_match((str(ADVERSARIAL / "cpu_hog.py"), "builtin:greedy"), seed=1)
     assert record.result.reason == "timeout" and "time bank" in record.result.detail

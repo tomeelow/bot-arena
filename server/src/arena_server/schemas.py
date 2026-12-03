@@ -171,6 +171,7 @@ class HealthReport(BaseModel):
     platform_error_rate: float
     end_reasons: dict[str, int]
     match_seconds: Spread
+    jail_start_ms: Spread
     queue_depth: int
     oldest_queued_s: float | None
     queue_wait_s: Spread
