@@ -728,14 +728,30 @@ Boss vs each scripted baseline · P(boss stronger than the best human bot) · **
 ### Blog post (400–600 words)
 Problem → the one decision worth explaining (running strangers' Python for free, *or* making "87% confident" mean something) → one surprising finding (calibration, or how fast humans caught up with the boss) → link to the live site.
 
+*Drafted:* [`docs/blog_post.md`](blog_post.md), on making "87% stronger" mean 87%, with the synthetic-ladder results and the seed-noise finding. It has two TODO links for the live site and the repository, and it is the author's to edit and publish.
+
 ### Demo video (90 seconds)
 Write a bot in browser practice → submit → watch its first ranked match live → the ladder with confidence ranges → the boss's model card.
+
+### First-month targets (draft: the owner confirms or changes them before launch)
+Written down before launch so the results can't be read generously afterwards. Each one is measured from `/stats` or one SQL query over our own database, 30 days from the launch announcement, and reported whether it is hit or not.
+
+| Target | Measured by |
+|---|---|
+| ≥ 10 people other than the author with a validated bot | distinct owners of validated versions |
+| ≥ 20 submitted bots | "Submitted bots" on `/stats` |
+| ≥ 3 people who uploaded 3 or more versions of one bot (they came back to improve it) | versions per bot, per owner |
+| ≥ 1,000 rated matches | "Matches per day", summed |
+| Time to first match: p50 under 10 minutes, p95 under 1 hour | "Time to first match" on `/stats` |
+| 0 platform errors, 0 sandbox escapes, and a €0 bill | admin health page; adversarial reports; billing dashboards |
+
+Reported with no target, because there's no basis for one yet: days until the first human bot is rated above the boss, the number of human bots above each anchor, and how often bots time out or crash.
 
 **Exit criteria**
 - [ ] README complete, with real numbers (all ten sections and the match GIF are in; "Real usage" waits for the live site)
 - [ ] Season 1 started
-- [ ] Blog post and demo video published
-- [ ] First-month targets written down before launch (e.g. ≥ 20 bots from ≥ 10 people) and actual numbers reported, whether or not they hit the targets
+- [ ] Blog post and demo video published (the blog post is drafted; the video needs the live site)
+- [ ] First-month targets written down before launch (e.g. ≥ 20 bots from ≥ 10 people) and actual numbers reported, whether or not they hit the targets (drafted above; the owner confirms them)
 
 ---
 
