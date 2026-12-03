@@ -255,7 +255,7 @@ Replay storage threatening the free storage cap (then a binary encoding), or a n
 
 ## ADR-008 — Rating parameters chosen on a synthetic ladder
 
-**Status:** accepted · **Date:** 2026-11-26 · **Refines:** ADR-003
+**Status:** accepted, β refined by ADR-014 · **Date:** 2026-11-26 · **Refines:** ADR-003
 
 ### Context
 
@@ -490,3 +490,61 @@ The frontend shipped with system fonts and a neutral palette that followed the O
 ### What would change our mind
 
 Players asking for a light mode, or an accessibility problem with the dark ground that token changes can't fix.
+
+---
+
+## ADR-014 — β 2.75, and what a second round of validation showed
+
+**Status:** accepted · **Date:** 2026-12-01 · **Refines:** ADR-008
+
+### Context
+
+ADR-008 left three validation targets missed (τ at 50 games, P(win) calibration, convergence) and suggested trying a wider prior σ. The targets did not change. Each candidate was run through `scripts/ratings_validation.py` on three seeds, because one seed turned out to be too noisy to judge: with the same settings, τ at 50 games ranged from 0.868 to 0.904 and the worst calibration gap from 0.094 to 0.173 (β 3.0, three different seeds). A change was kept only if it won on seeds it hadn't been tuned on.
+
+### What the runs showed
+
+Tuning seeds 101–103, mean of three:
+
+| Setting | τ at 50 | Worst P(win) gap | Bots with σ < 3 at the end |
+|---|---|---|---|
+| β 3.0, prior σ 8.33 (ADR-008) | 0.902 | 0.142 | 3.0 of 17 |
+| prior σ 12.5 | 0.892 | 0.103 | 0 |
+| prior σ 16.7 | 0.887 | 0.099 | 0 |
+| prior σ 25 | 0.877 | 0.144 | 0 |
+| β 2.5 | 0.892 | 0.122 | 15.0 |
+| β 2.0 | 0.848 | 0.123 | 15.7 |
+
+A wider prior σ is the wrong lever: σ then starts further from the provisional threshold, and not one bot settles. A smaller β settles most bots but costs ordering below 2.5.
+
+Held-out seeds 201–203, β 3.0 against β 2.75 against β 2.5, chosen by this rule before the run: most targets passed on the three-seed mean, ties keep the current value.
+
+| β | τ at 50 | Worst P(win) gap | Median games to settle (per seed) | Worst "X% stronger" gap |
+|---|---|---|---|---|
+| 3.0 | 0.899 | 0.117 | never, never, 53 | 0.069 |
+| **2.75** | 0.899 | 0.122 | 50, 51, 50 | 0.011 |
+| 2.5 | 0.875 | 0.136 | 48, 50, 48 | 0.202 (**breaks the 0.15 target**) |
+
+### Decision
+
+- **β = 2.75** (was 3.0). It matches 3.0 on ordering and calibration, brings convergence from "never" to about 50 games, and keeps the "X% stronger" claim calibrated. 2.5 gets convergence too, but the claim the site makes most often is off by 20 points on one seed.
+- **The prior σ, τ and exploration floor stay.**
+- **The convergence check is now the median** over all bots, with bots that never settled counted as infinite, and the report says how many settled. The script used to return infinity unless every bot had settled, which is stricter than the plan's wording ("median rated games until σ < provisional"). The old runs' "not reached" is therefore harsher than it sounds: in the original seed-7 run most bots were at σ 3.0–3.1.
+- **The report is written from a seed that was never used for tuning** (301): τ 0.882, worst P(win) gap 0.080, worst "X% stronger" gap 0.002, median 50 games with 16 of 17 bots settled.
+
+### Still missed, and why it isn't hidden
+
+- **Ordering (τ).** About 0.90 on average and 0.86–0.94 per seed at β 2.75, so it passes and misses depending on the seed. The leftover disagreements are near-ties in the truth, and the game is deliberately intransitive (ADR-008), so a single ordering can't match every opponent mix. A larger gain would need more games per bot or a rating model with a matchup term, and neither is worth building before the ladder has real players.
+- **P(win) calibration** passes on two of the four seeds run at β 2.75 (0.073 and 0.080) and misses on the other two (0.145 and 0.148). The worst bin out of ten with at least 30 games is a noisy statistic; the Brier score and log loss in the report are steadier.
+- **Convergence** sits on the target (50, 51, 50 across seeds). A bot that wins nearly every game, like `scout` and `rush` here, keeps a wider σ than the others, because lopsided results carry little information.
+- **The plan's Phase 5 criterion stays unticked.** It will be settled by real ladder results rather than a fourth synthetic run.
+
+### Alternatives considered
+
+- **A wider prior σ**, as ADR-008 proposed. Tried at 12.5, 16.7 and 25: worse on convergence and ordering.
+- **A higher `provisional_sigma`** (say 3.2) to make 50 games enough. That moves the target, which CLAUDE.md rules out.
+- **β 2.5.** Better convergence, worse ordering, and a broken "X% stronger" bin.
+- **Keeping β 3.0.** Never settled the median bot within 60 games on two of three held-out seeds.
+
+### What would change our mind
+
+Real ladder results that calibrate worse than the synthetic ones, or players reading "provisional" for much longer than 50 games. Changing β changes every rating computed from it, so a change after launch needs a rebuild from the results log and a season note.

@@ -189,8 +189,8 @@ def main() -> None:
         claims.append((p, truly) if p >= 0.5 else (1 - p, 1 - truly))
     stronger = bins(claims, [0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
 
-    settled = sorted(settle.values())
-    median_settle = statistics.median(settled) if len(settled) == len(versions) else math.inf
+    never = len(versions) - len(settle)
+    median_settle = statistics.median([*settle.values(), *[math.inf] * never])
 
     checks = [
         ("Kendall tau at 50 games per bot", f"{taus[50]:.3f}", f">= {TARGET_TAU_AT_50}",
@@ -203,7 +203,8 @@ def main() -> None:
          f"{max((abs(o - p) for _, n, p, o in stronger if n >= 10), default=0):.3f}",
          f"<= {TARGET_STRONGER}",
          all(abs(o - p) <= TARGET_STRONGER for _, n, p, o in stronger if n >= 10)),
-        ("Median rated games until sigma < provisional", f"{median_settle}",
+        ("Median rated games until sigma < provisional",
+         f"{median_settle} ({len(settle)} of {len(versions)} bots settled)",
          f"<= {TARGET_CONVERGENCE}", median_settle <= TARGET_CONVERGENCE),
     ]  # fmt: skip
 
